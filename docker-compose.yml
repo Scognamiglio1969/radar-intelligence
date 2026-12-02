@@ -1,0 +1,54 @@
+# Radar su server proprio: Postgres + app + pianificatore.
+#
+#   cp .env.example .env      # compila almeno SESSION_SECRET, CRON_SECRET,
+#                             # ADMIN_EMAIL / ADMIN_PASSWORD e la chiave AI
+#   docker compose up -d --build
+#
+# L'app risponde su http://localhost:3000 (porta modificabile con RADAR_PORT).
+# Il pianificatore chiama /api/cron/collect ogni RADAR_COLLECT_MINUTES minuti e
+# il ciclo giornaliero alle RADAR_DAILY_AT, nel fuso RADAR_TZ.
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: radar
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-radar}
+      POSTGRES_DB: radar
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U radar -d radar"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  app:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://radar:${POSTGRES_PASSWORD:-radar}@db:5432/radar
+      DATABASE_DRIVER: pg
+      TZ: ${RADAR_TZ:-Europe/Budapest}
+    ports:
+      - "${RADAR_PORT:-3000}:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  scheduler:
+    image: node:22-bookworm-slim
+    restart: unless-stopped
+    command: ["node", "/scheduler.mjs"]
+    volumes:
+      - ./scripts/scheduler.mjs:/scheduler.mjs:ro
+    env_file: .env
+    environment:
+      RADAR_URL: http://app:3000
+    depends_on:
+      - app
+
+volumes:
+  pgdata:

@@ -1,6 +1,6 @@
 
 // ---------------------------------------------------------------------------
-// Doppia lingua EN/IT.
+// Più lingue: EN/IT/HU.
 //
 // Due piani distinti, di proposito:
 //  - INTERFACCIA: dizionario qui sotto, scelto dal cookie sr_locale (per utente).
@@ -13,11 +13,19 @@
 // d'origine — la lingua dell'interfaccia non deve alterare la base dati.
 // ---------------------------------------------------------------------------
 
-export type Locale = 'en' | 'it';
+import { HU } from './i18n-hu';
+
+export type Locale = 'en' | 'it' | 'hu';
 export const LOCALES: { code: Locale; flag: string; label: string }[] = [
   { code: 'en', flag: '🇬🇧', label: 'English' },
   { code: 'it', flag: '🇮🇹', label: 'Italiano' },
+  { code: 'hu', flag: '🇭🇺', label: 'Magyar' },
 ];
+
+/** Valore arbitrario (cookie, body di una richiesta) → lingua supportata; altrimenti il default. */
+export function parseLocale(v: unknown): Locale {
+  return LOCALES.some((l) => l.code === v) ? (v as Locale) : DEFAULT_LOCALE;
+}
 
 /** Inglese = default (com'è oggi, e com'è il README open source). */
 export const DEFAULT_LOCALE: Locale = 'en';
@@ -55,6 +63,7 @@ const IT: Record<string, string> = {
   'nav.narratives': 'Narrazioni',
   'nav.story': 'Racconto e interlocutori',
   'nav.import': 'Importa un file',
+  'nav.print': 'Stampa (PDF)',
   'nav.search': 'Cerca',
   'nav.searchPlaceholder': 'Vai a…',
   'nav.searchEmpty': 'Nessuna pagina con questo nome.',
@@ -152,6 +161,10 @@ const IT: Record<string, string> = {
   'page.studio.title': 'Content Studio',
   'page.brief.title': 'Brief quotidiano',
   'page.settings.title': 'Progetti',
+  'page.print.title': 'Stampa (PDF dell\'edizione digitale)',
+  'page.print.subtitle': 'Carica il PDF di un quotidiano o di un periodico: Radar ne legge il testo, lo divide in articoli e tiene quelli pertinenti al progetto, come menzioni "Stampa".',
+  'page.print.info': 'Funziona con i PDF che hanno uno strato di testo, come di solito le edizioni digitali. Le pagine scansionate (solo immagini) vengono contate e segnalate, non lette. Il PDF non viene conservato, solo il testo degli articoli tenuti. Caricare due volte lo stesso file non crea doppioni. Sentiment e temi arrivano al giro di raccolta successivo (o con "Aggiorna ora").',
+  'page.print.noRights': 'Solo il proprietario del progetto o un admin può caricare file in questo progetto.',
 
   'listening.found': 'menzioni trovate',
   'listening.semantic': 'ricerca semantica',
@@ -290,7 +303,7 @@ const IT: Record<string, string> = {
   'landing.seeFeatures': 'Scopri le funzioni',
 };
 
-export const DICT: Record<Locale, Record<string, string>> = { en: {}, it: IT };
+export const DICT: Record<Locale, Record<string, string>> = { en: {}, it: IT, hu: HU };
 
 /** Versione sincrona per i componenti client, che ricevono già il locale. */
 export function tFor(locale: Locale) {
@@ -300,5 +313,5 @@ export function tFor(locale: Locale) {
 
 /** Formattazione date coerente con la lingua scelta. */
 export function localeTag(locale: Locale): string {
-  return locale === 'it' ? 'it-IT' : 'en-US';
+  return locale === 'it' ? 'it-IT' : locale === 'hu' ? 'hu-HU' : 'en-US';
 }

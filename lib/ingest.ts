@@ -7,6 +7,8 @@ import { setTelegramChannels } from '@/lib/connectors/telegram';
 import { setRssFeeds } from '@/lib/connectors/rss';
 import { hydrateConnectorCredentials } from '@/lib/connector-credentials';
 import type { RawMention, ListeningQuery } from '@/lib/connectors/types';
+import { RETENTION_DAYS } from '@/lib/retention';
+import { fold, hasTermFolded } from '@/lib/text-match';
 import { compilePlan, matchesQuery, queriesMatching, validatePlan, type CompiledQuery } from '@/lib/query-plan';
 
 export type SourceStatus = Record<string, {
@@ -69,7 +71,17 @@ const CONNECTOR_TERM_CAP: Partial<Record<string, number>> = {
 // termini in una volta, quindi "spezzare" significa comunque una chiamata sola
 // (10 credits + 1 per risultato) invece di ruotare le parole e vedere ogni
 // ciclo un pezzo diverso del tema.
-const BATCH_FULLY: Set<string> = new Set(['googlenews', 'gdelt', 'reddit', 'bluesky', 'mastodon', 'talkwalker']);
+// rss: i feed si scaricano una volta per giro (cache nel connettore) e ogni
+// query li filtra in locale, quindi tutte le query a ogni giro non costano nulla.
+/**
+ * Fonti spente per l'intera istanza (RADAR_DISABLED_SOURCES=bluesky,mastodon,…):
+ * le gratuite non hanno chiave da togliere, e una rassegna stampa nazionale non
+ * ha bisogno di Hacker News o di arXiv.
+ */
+const DISABLED_SOURCES = new Set((process.env.RADAR_DISABLED_SOURCES ?? '')
+  .split(/[\s,]+/).map((s) => s.trim().toLowerCase()).filter(Boolean));
+
+const BATCH_FULLY: Set<string> = new Set(['googlenews', 'gdelt', 'reddit', 'bluesky', 'mastodon', 'talkwalker', 'rss']);
 // Sottoinsieme usato per la ricerca-concorrente: GDELT escluso apposta.
 // Verificato dal vivo che fallisce sempre con 429 su una richiesta ogni
 // entità (una quota giornaliera già stretta, saturata subito da una dozzina
@@ -228,7 +240,6 @@ export async function ingestProject(project: typeof projects.$inferSelect) {
   // toccano); il piano serve solo a etichettare i documenti arrivati.
   const searchPlan = project.mode === 'talkwalker' ? null : compiled;
 
-  const lc = (s: string) => s.toLowerCase();
   // Filtro booleano centralizzato: AND e NOT valgono per tutte le fonti, anche
   // quelle la cui API non supporta gli operatori. `scope` decide se il
   // vincolo AND del progetto si applica: non ha senso per una ricerca fatta
@@ -236,9 +247,10 @@ export async function ingestProject(project: typeof projects.$inferSelect) {
   const matchesBoolean = (m: RawMention, scope: Job['scope'], query?: CompiledQuery) => {
     // Le query del piano hanno la loro regola, la stessa usata per etichettare.
     if (scope === 'query' && query) return matchesQuery(query, `${m.title ?? ''} ${m.content}`);
-    const text = lc(`${m.title ?? ''} ${m.content}`);
-    if (scope === 'project' && q.allTerms.length && !q.allTerms.every((t) => text.includes(lc(t)))) return false;
-    if (q.excludeTerms.some((t) => text.includes(lc(t)))) return false;
+    // Stesso confronto di tutte le fonti: inizio di parola, senza accenti (lib/text-match.ts).
+    const text = fold(`${m.title ?? ''} ${m.content}`);
+    if (scope === 'project' && q.allTerms.length && !q.allTerms.every((t) => hasTermFolded(text, t))) return false;
+    if (q.excludeTerms.some((t) => hasTermFolded(text, t))) return false;
     return true;
   };
 
@@ -251,6 +263,7 @@ export async function ingestProject(project: typeof projects.$inferSelect) {
   // credits del contratto aziendale si spendono dove l'utente ha deciso.
   let enabled = CONNECTORS
     .filter((c) => c.enabled())
+    .filter((c) => !DISABLED_SOURCES.has(c.id))
     .filter((c) => (project.mode === 'talkwalker' ? c.id === 'talkwalker' : c.id !== 'talkwalker'));
 
   if (project.mode === 'talkwalker') {
@@ -335,10 +348,10 @@ export async function ingestProject(project: typeof projects.$inferSelect) {
     const now = Date.now();
     const afterBoolean = r.mentions.filter((m) => matchesBoolean(m, job.scope, job.query));
     const afterDate = afterBoolean
-      // Scarta date invalide o future (feed a volte sballati) e più vecchie di 90 giorni
+      // Scarta date invalide o future (feed a volte sballati) e più vecchie della conservazione
       .filter((m) => !Number.isNaN(m.publishedAt.getTime())
         && m.publishedAt.getTime() < now + 3600_000
-        && m.publishedAt.getTime() > now - 90 * 86400_000);
+        && m.publishedAt.getTime() > now - RETENTION_DAYS * 86400_000);
     // Conteggio per FASE: distingue "scartate dai termini da escludere" da
     // "scartate perché troppo vecchie" da "già in archivio" — tre cause con
     // tre rimedi diversi, che il solo totale finale confonde fra loro.

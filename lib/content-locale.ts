@@ -6,17 +6,24 @@ import { getMeta, setMeta } from '@/lib/db';
 // scrivere. Default inglese. NON tocca l'analisi dei dati (sentiment, topic,
 // espansione semantica): quella resta agnostica alla lingua e guidata dalle
 // keyword, per non alterare la base dati.
-export type ContentLocale = 'en' | 'it';
+export type ContentLocale = 'en' | 'it' | 'hu';
 
-const NAMES: Record<ContentLocale, string> = { en: 'English', it: 'Italian' };
+const NAMES: Record<ContentLocale, string> = { en: 'English', it: 'Italian', hu: 'Hungarian' };
+
+/** Nome inglese della lingua, da usare nei prompt ("Write in Hungarian"). */
+export const contentLocaleName = (locale: ContentLocale): string => NAMES[locale];
+
+/** Valore arbitrario → lingua supportata; tutto ciò che non si riconosce torna inglese. */
+export function parseContentLocale(v: unknown): ContentLocale {
+  return typeof v === 'string' && Object.hasOwn(NAMES, v) ? (v as ContentLocale) : 'en';
+}
 
 export async function getContentLocale(): Promise<ContentLocale> {
-  const v = await getMeta<string>('content_locale');
-  return v === 'it' ? 'it' : 'en';
+  return parseContentLocale(await getMeta<string>('content_locale'));
 }
 
 export async function setContentLocale(locale: ContentLocale): Promise<void> {
-  await setMeta('content_locale', locale === 'it' ? 'it' : 'en');
+  await setMeta('content_locale', parseContentLocale(locale));
 }
 
 /**

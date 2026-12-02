@@ -5,7 +5,7 @@ import { Languages, Loader2 } from 'lucide-react';
 
 const LANG_LABEL: Record<string, string> = {
   it: 'Italiano', en: 'English', es: 'Español', fr: 'Français',
-  de: 'Deutsch', pt: 'Português', zh: '中文', ar: 'العربية',
+  de: 'Deutsch', pt: 'Português', zh: '中文', ar: 'العربية', hu: 'Magyar',
 };
 
 /** Lingua di lettura preferita: cookie condiviso col futuro selettore di lingua. */

@@ -17,20 +17,21 @@ import {
   updateTalkwalkerProject,
 } from './actions';
 import { listTalkwalkerTopics } from '@/lib/connectors/talkwalker';
+import { RSS_MAX_FEEDS } from '@/lib/connectors/rss';
 import { hydrateConnectorCredentials } from '@/lib/connector-credentials';
 
 type Project = typeof projectsTable.$inferSelect;
 
 const LANGS = [
   ['it', 'Italian'], ['en', 'English'], ['es', 'Spanish'],
-  ['fr', 'French'], ['de', 'German'], ['pt', 'Portuguese'],
+  ['fr', 'French'], ['de', 'German'], ['pt', 'Portuguese'], ['hu', 'Hungarian'],
 ] as const;
 
 const COUNTRIES = [
   ['IT', 'Italy'], ['US', 'United States'], ['GB', 'United Kingdom'], ['FR', 'France'],
   ['DE', 'Germany'], ['ES', 'Spain'], ['BR', 'Brazil'], ['MX', 'Mexico'],
   ['CA', 'Canada'], ['AU', 'Australia'], ['IN', 'India'], ['NL', 'Netherlands'],
-  ['PL', 'Poland'], ['JP', 'Japan'],
+  ['PL', 'Poland'], ['JP', 'Japan'], ['HU', 'Hungary'],
 ] as const;
 
 const inputCls = 'w-full rounded-lg border border-[var(--border)] bg-[var(--panel-2)] px-3 py-2 text-sm outline-none placeholder:text-slate-600';
@@ -471,9 +472,9 @@ function ProjectFields({ project }: { project: Project | null }) {
       </label>
       <label className="text-xs text-slate-400">
         RSS/Atom feeds to follow (URLs comma- or newline-separated) — outlets, blogs, Google Alerts…
-        <textarea name="rssFeeds" defaultValue={(project?.rssFeeds ?? []).join('\n')} rows={2}
+        <textarea name="rssFeeds" defaultValue={(project?.rssFeeds ?? []).join('\n')} rows={5}
           className={`${inputCls} mt-1 resize-y`}
-          placeholder="e.g. https://example.com/feed.xml (optional, max 15)" />
+          placeholder={`e.g. https://example.com/feed.xml (optional, max ${RSS_MAX_FEEDS})`} />
       </label>
       <label className="text-xs text-slate-400">
         Brand tone of voice — used by Content Studio to write drafts

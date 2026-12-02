@@ -9,6 +9,7 @@ import { getDb, setMeta } from '@/lib/db';
 import { benchmarkEntities, projects, shareLinks } from '@/lib/db/schema';
 import { getCurrentUser, isAdmin } from '@/lib/auth';
 import { verifyPasswordHash } from '@/lib/password';
+import { RSS_MAX_FEEDS } from '@/lib/connectors/rss';
 
 export type ActionResult = { ok: boolean; msg: string };
 
@@ -75,7 +76,7 @@ function parseProjectForm(formData: FormData) {
     telegramChannels: parseKeywords(String(formData.get('telegramChannels') ?? ''))
       .map((c) => c.replace(/^@/, '').replace(/^https?:\/\/t\.me\/(s\/)?/, '')),
     rssFeeds: [...new Set(String(formData.get('rssFeeds') ?? '')
-      .split(/[\s,]+/).map((s) => s.trim()).filter((s) => /^https?:\/\//i.test(s)))].slice(0, 15),
+      .split(/[\s,]+/).map((s) => s.trim()).filter((s) => /^https?:\/\//i.test(s)))].slice(0, RSS_MAX_FEEDS),
     brandVoice: String(formData.get('brandVoice') ?? '').trim().slice(0, 500) || null,
     visibility: formData.get('shared') ? 'shared' : 'private',
   };
