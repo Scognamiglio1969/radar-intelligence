@@ -1,3 +1,5 @@
+> 🇭🇺 **Magyar változat:** telepítés, magyar RSS-források és a változások listája: [docs/hu/README.md](docs/hu/README.md)
+
 <div align="center">
 
 # 📡 Radar

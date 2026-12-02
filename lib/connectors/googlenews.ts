@@ -11,6 +11,7 @@ const BY_LANGUAGE: Record<string, Locale> = {
   fr: { hl: 'fr', gl: 'FR', ceid: 'FR:fr' },
   de: { hl: 'de', gl: 'DE', ceid: 'DE:de' },
   pt: { hl: 'pt-BR', gl: 'BR', ceid: 'BR:pt-419' },
+  hu: { hl: 'hu', gl: 'HU', ceid: 'HU:hu' },
 };
 
 export const BY_COUNTRY: Record<string, Locale> = {
@@ -28,6 +29,7 @@ export const BY_COUNTRY: Record<string, Locale> = {
   NL: { hl: 'nl', gl: 'NL', ceid: 'NL:nl' },
   PL: { hl: 'pl', gl: 'PL', ceid: 'PL:pl' },
   JP: { hl: 'ja', gl: 'JP', ceid: 'JP:ja' },
+  HU: { hl: 'hu', gl: 'HU', ceid: 'HU:hu' },
 };
 
 type RssItem = {

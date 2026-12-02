@@ -1,6 +1,6 @@
 
 // ---------------------------------------------------------------------------
-// Doppia lingua EN/IT.
+// Più lingue: EN/IT/HU.
 //
 // Due piani distinti, di proposito:
 //  - INTERFACCIA: dizionario qui sotto, scelto dal cookie sr_locale (per utente).
@@ -13,11 +13,19 @@
 // d'origine — la lingua dell'interfaccia non deve alterare la base dati.
 // ---------------------------------------------------------------------------
 
-export type Locale = 'en' | 'it';
+import { HU } from './i18n-hu';
+
+export type Locale = 'en' | 'it' | 'hu';
 export const LOCALES: { code: Locale; flag: string; label: string }[] = [
   { code: 'en', flag: '🇬🇧', label: 'English' },
   { code: 'it', flag: '🇮🇹', label: 'Italiano' },
+  { code: 'hu', flag: '🇭🇺', label: 'Magyar' },
 ];
+
+/** Valore arbitrario (cookie, body di una richiesta) → lingua supportata; altrimenti il default. */
+export function parseLocale(v: unknown): Locale {
+  return LOCALES.some((l) => l.code === v) ? (v as Locale) : DEFAULT_LOCALE;
+}
 
 /** Inglese = default (com'è oggi, e com'è il README open source). */
 export const DEFAULT_LOCALE: Locale = 'en';
@@ -290,7 +298,7 @@ const IT: Record<string, string> = {
   'landing.seeFeatures': 'Scopri le funzioni',
 };
 
-export const DICT: Record<Locale, Record<string, string>> = { en: {}, it: IT };
+export const DICT: Record<Locale, Record<string, string>> = { en: {}, it: IT, hu: HU };
 
 /** Versione sincrona per i componenti client, che ricevono già il locale. */
 export function tFor(locale: Locale) {
@@ -300,5 +308,5 @@ export function tFor(locale: Locale) {
 
 /** Formattazione date coerente con la lingua scelta. */
 export function localeTag(locale: Locale): string {
-  return locale === 'it' ? 'it-IT' : 'en-US';
+  return locale === 'it' ? 'it-IT' : locale === 'hu' ? 'hu-HU' : 'en-US';
 }

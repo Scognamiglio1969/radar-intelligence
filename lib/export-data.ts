@@ -91,7 +91,8 @@ export async function collectExportData(project: Project, days = 30) {
   // I KPI standard e il loro giudizio di affidabilità, sulla stessa finestra
   // dell'export: sono SQL, non costano niente. La lingua è quella dei contenuti,
   // perché note e rilievi sono testo che finisce nel documento.
-  const lang = await getContentLocale();
+  // Le etichette dei KPI esistono in italiano e inglese: le altre lingue usano l'inglese.
+  const lang = (await getContentLocale()) === 'it' ? 'it' as const : 'en' as const;
   const standard = await standardKpis(project.id, days, lang);
   const reliability = await assessReliability(project.id, standard);
 

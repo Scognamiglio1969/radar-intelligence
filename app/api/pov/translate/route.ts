@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getCurrentProject } from '@/lib/data';
 import { translatePointOfView } from '@/lib/pov';
-import type { ContentLocale } from '@/lib/content-locale';
+import { parseContentLocale, type ContentLocale } from '@/lib/content-locale';
 
 // Tradurre significa riprodurre l'INTERO documento: l'uscita è lunga quanto
 // l'originale, quindi serve lo stesso respiro della generazione.
@@ -18,7 +18,7 @@ export async function POST(req: Request) {
   if (!project) return NextResponse.json({ error: 'no project' }, { status: 404 });
 
   const body = await req.json().catch(() => ({}));
-  const locale: ContentLocale = body?.locale === 'it' ? 'it' : 'en';
+  const locale: ContentLocale = parseContentLocale(body?.locale);
 
   const { pov, reason } = await translatePointOfView(project.id, 90, locale);
   if (!pov) {

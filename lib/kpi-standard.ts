@@ -121,7 +121,9 @@ export function periodsFor(days: number, now = new Date()): { current: Period; p
 }
 
 /** Quanto a lungo restano in archivio le menzioni raccolte (lib/pipeline.ts). */
-export const RETENTION_DAYS = 90;
+// Configurabile con RADAR_RETENTION_DAYS: si veda lib/retention.ts.
+import { RETENTION_DAYS } from '@/lib/retention';
+export { RETENTION_DAYS };
 
 // --- Le interrogazioni -------------------------------------------------------
 

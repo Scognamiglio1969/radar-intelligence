@@ -21,6 +21,7 @@ import { extractTimelineEvents } from '@/lib/timeline';
 import { refreshPointOfViewIfStale } from '@/lib/pov';
 import { alerts as alertsTable, users as usersTable } from '@/lib/db/schema';
 import { getTrends } from '@/lib/trends';
+import { RETENTION_DAYS } from '@/lib/retention';
 
 /** L'AI è attiva per il proprietario del progetto? (admin/legacy sempre sì; membri solo se abilitati) */
 async function ownerAiEnabled(db: Awaited<ReturnType<typeof getDb>>, ownerId: number | null): Promise<boolean> {
@@ -206,7 +207,8 @@ export async function runPipeline(opts: { full?: boolean; digest?: boolean; proj
       summary.push(row);
     }
 
-    // Retention: 90 giorni (free tier Neon) — MA SOLO SU CIÒ CHE RADAR RACCOGLIE.
+    // Retention: RETENTION_DAYS (default 90, free tier Neon; configurabile con
+    // RADAR_RETENTION_DAYS) — MA SOLO SU CIÒ CHE RADAR RACCOGLIE.
     //
     // Quello che arriva da un file caricato non è uno stream che si rinnova: è
     // l'archivio di chi lo ha caricato, e spesso è per definizione vecchio —
@@ -220,7 +222,7 @@ export async function runPipeline(opts: { full?: boolean; digest?: boolean; proj
     // né contenuti né persone.
     await db.execute(sql`
       DELETE FROM mentions
-      WHERE published_at < now() - interval '90 days'
+      WHERE published_at < now() - make_interval(days => ${RETENTION_DAYS})
         AND import_file_id IS NULL`);
 
     return { skipped: false, summary };
