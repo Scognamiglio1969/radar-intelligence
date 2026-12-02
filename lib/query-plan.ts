@@ -1,3 +1,4 @@
+import { hasTermFolded } from '@/lib/text-match';
 // ---------------------------------------------------------------------------
 // Il piano d'ascolto: le query costruite a mattoncini.
 //
@@ -229,8 +230,9 @@ export function compilePlan(plan: QueryPlan): CompiledQuery[] {
 
 /** Un testo soddisfa la query? Stessa regola del filtro centrale di raccolta. */
 export function matchesQuery(q: Pick<CompiledQuery, 'anchor' | 'groups' | 'exclude'>, text: string): boolean {
+  // Termine all'inizio di una parola, senza accenti: si veda lib/text-match.ts.
   const t = fold(text);
-  const has = (term: string) => t.includes(fold(term));
+  const has = (term: string) => hasTermFolded(t, term);
   if (!q.anchor.some(has)) return false;
   if (!q.groups.every((g) => g.some(has))) return false;
   return !q.exclude.some(has);

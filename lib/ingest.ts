@@ -8,6 +8,7 @@ import { setRssFeeds } from '@/lib/connectors/rss';
 import { hydrateConnectorCredentials } from '@/lib/connector-credentials';
 import type { RawMention, ListeningQuery } from '@/lib/connectors/types';
 import { RETENTION_DAYS } from '@/lib/retention';
+import { fold, hasTermFolded } from '@/lib/text-match';
 import { compilePlan, matchesQuery, queriesMatching, validatePlan, type CompiledQuery } from '@/lib/query-plan';
 
 export type SourceStatus = Record<string, {
@@ -239,7 +240,6 @@ export async function ingestProject(project: typeof projects.$inferSelect) {
   // toccano); il piano serve solo a etichettare i documenti arrivati.
   const searchPlan = project.mode === 'talkwalker' ? null : compiled;
 
-  const lc = (s: string) => s.toLowerCase();
   // Filtro booleano centralizzato: AND e NOT valgono per tutte le fonti, anche
   // quelle la cui API non supporta gli operatori. `scope` decide se il
   // vincolo AND del progetto si applica: non ha senso per una ricerca fatta
@@ -247,9 +247,10 @@ export async function ingestProject(project: typeof projects.$inferSelect) {
   const matchesBoolean = (m: RawMention, scope: Job['scope'], query?: CompiledQuery) => {
     // Le query del piano hanno la loro regola, la stessa usata per etichettare.
     if (scope === 'query' && query) return matchesQuery(query, `${m.title ?? ''} ${m.content}`);
-    const text = lc(`${m.title ?? ''} ${m.content}`);
-    if (scope === 'project' && q.allTerms.length && !q.allTerms.every((t) => text.includes(lc(t)))) return false;
-    if (q.excludeTerms.some((t) => text.includes(lc(t)))) return false;
+    // Stesso confronto di tutte le fonti: inizio di parola, senza accenti (lib/text-match.ts).
+    const text = fold(`${m.title ?? ''} ${m.content}`);
+    if (scope === 'project' && q.allTerms.length && !q.allTerms.every((t) => hasTermFolded(text, t))) return false;
+    if (q.excludeTerms.some((t) => hasTermFolded(text, t))) return false;
     return true;
   };
 

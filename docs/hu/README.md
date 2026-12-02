@@ -1,9 +1,9 @@
-# Radar – magyar változat (1. fázis)
+# Radar – magyar változat
 
 Ez a fork a [Radar](https://github.com/Scognamiglio1969/radar-intelligence) nyílt forrású médiafigyelőt
 alakítja át magyar online sajtó figyelésére. Az eredeti funkciók változatlanul megmaradnak.
 
-## Mi változott
+## 1. fázis: magyar nyelv, online sajtó, saját szerver
 
 | Terület | Változás |
 |---|---|
@@ -82,11 +82,48 @@ A Vercel-telepítés továbbra is működik (`vercel.json`), de az ingyenes csom
 ütemezett futást enged. A 15 percenkénti gyűjtéshez saját szerver kell, vagy egy külső ütemező,
 amely `Authorization: Bearer <CRON_SECRET>` fejléccel hívja a `/api/cron/collect` címet.
 
-## Következő lépések (2. fázis)
+## 2. fázis: nyomtatott sajtó
 
-- Nyomtatott sajtó: PDF/e-lap feldolgozása OCR-rel (Docling), lapszám és oldalszám szerint.
-- Pontosabb magyar kulcsszóillesztés: a szó eleji egyezés a rövid neveknél még téves találatot ad
-  (a „MOL” a „Molnár” szót is megtalálja). Megoldás: kizáró szavak a projektben már most,
-  később szótőelemzés (HuSpaCy) vagy AI-alapú relevanciaszűrés.
-- Az RSS-szűrés jelenleg a csatorna kivonatát nézi; a teljes cikkszövegre is kiterjeszthető.
+### A nyomtatott lapok online kiadásai külön forrásként
+
+A `lib/hu-media.ts` lapregiszter tudja, melyik webcím melyik laphoz tartozik, és van-e nyomtatott
+kiadása (országos és megyei napilapok, hetilapok, magazinok). Ezeknek a lapoknak az RSS-cikkei
+**„Print press”** forrásként kerülnek be, a lap rendes nevével (pl. „Zalai Hírlap”). A csak online
+portálok cikkei továbbra is „RSS” forrásként jelennek meg, így a riportokban és a szűrőkben külön
+látszik a nyomtatott és a csak online sajtó. Ahol a csatorna megadja, a szerző az újságíró neve.
+
+Új lap felvétele: egy sor a `MEDIA` listában (`host`, `name`, `medium`).
+
+A [`rss-forrasok.txt`](rss-forrasok.txt) most 45 ellenőrzött csatornát tartalmaz, köztük a
+Mediaworks 19 regionális napilapját (18 megyei lap és a Dunaújvárosi Hírlap).
+
+### E-lap (PDF) feltöltése
+
+Menü: **Beállítás → Nyomtatott sajtó (PDF)**. Megadod a lap nevét és a megjelenés napját, és
+feltöltöd a PDF-et (egyszerre többet is).
+
+- A Radar kiolvassa a PDF szövegét, a nagyobb betűs címek mentén cikkekre bontja, és alapból
+  csak a projekt kulcsszavaira (vagy lekérdezési tervére) illeszkedő cikkeket veszi fel.
+  Bejelölhető, hogy a lap minden cikke bekerüljön.
+- Az említés címe a cikk címe, a szövege elején az oldalszám áll: `[5. oldal] …`.
+- **Szövegréteg kell:** az e-lapok PDF-jei általában ilyenek. A szkennelt (csak képből álló)
+  oldalakat a Radar jelzi, de nem olvassa ki (OCR nincs benne).
+- A PDF-et nem tárolja, csak a felvett cikkek szövegét. Ugyanaz a fájl kétszer feltöltve nem duplikál.
+- A hangnem és a témák a következő gyűjtési körben kerülnek rá (vagy a „Frissítés most” gombbal).
+- Fájlméret-korlát: `PRINT_MAX_UPLOAD_MB` (alapértelmezés 150 MB).
+- Feltölteni a projekt tulajdonosa vagy adminisztrátor tud.
+
+Fontos: a lapok e-kiadásai előfizetéshez kötöttek. Sajtófigyelési célú, rendszeres felhasználásukhoz
+általában a kiadó engedélye (licenc) kell.
+
+### Pontosabb kulcsszó-illesztés minden forrásra
+
+Minden forrásnál (nem csak az RSS-nél) a kulcsszónak **szó elején** kell állnia, kis- és
+nagybetűtől, illetve ékezettől függetlenül: a „MOL” megtalálja a „MOL-nál”, „Mollal” alakot, de a
+„kamoly” szót már nem. A rövid nevek hamis találatai (pl. „Molnár”) a projekt **kizáró szavaival**
+szűrhetők. (`lib/text-match.ts`)
+
+## Következő lépések
+
+- OCR a szkennelt oldalakhoz (pl. Tesseract magyar nyelvi modellel, külön szolgáltatásként).
 - A felület további részeinek fordítása.

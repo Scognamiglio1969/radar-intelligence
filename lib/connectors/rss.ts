@@ -1,6 +1,8 @@
 import { XMLParser } from 'fast-xml-parser';
 import type { Connector, ListeningQuery, RawMention } from './types';
 import { fetchText, stripHtml, truncate } from './util';
+import { isPrint, outletFor } from '@/lib/hu-media';
+import { fold, hasTermFolded } from '@/lib/text-match';
 
 // Feed RSS/Atom personalizzati: qualsiasi sito che espone un feed
 // (testate, blog, Google Alerts, subreddit, canali YouTube…).
@@ -38,7 +40,7 @@ export function setRssFeeds(feeds: string[]) {
 
 type RssItem = {
   title?: unknown; link?: unknown; pubDate?: string; description?: unknown;
-  'content:encoded'?: unknown; guid?: unknown;
+  'content:encoded'?: unknown; guid?: unknown; 'dc:creator'?: unknown; author?: unknown;
   // Atom
   updated?: string; published?: string; summary?: unknown; content?: unknown; id?: string;
 };
@@ -62,6 +64,16 @@ function atomLink(link: unknown): string {
   return '';
 }
 
+/**
+ * RSS 2.0 <author> è un indirizzo email ("redazione@x.hu (Nome)"): si tiene il
+ * nome tra parentesi se c'è, altrimenti niente — un indirizzo non è un autore.
+ */
+function cleanByline(s: string): string {
+  const named = s.match(/\(([^)]+)\)/)?.[1]?.trim();
+  if (named) return named.slice(0, 120);
+  return s.includes('@') ? '' : s.slice(0, 120);
+}
+
 async function fetchFeed(url: string): Promise<RawMention[]> {
   const xml = await fetchText(url);
   const parsed = new XMLParser({ ignoreAttributes: false }).parse(xml);
@@ -71,28 +83,32 @@ async function fetchFeed(url: string): Promise<RawMention[]> {
   let items: RssItem[] = parsed?.rss?.channel?.item ?? parsed?.feed?.entry ?? [];
   if (!Array.isArray(items)) items = [items];
   const feedTitle = text(parsed?.rss?.channel?.title ?? parsed?.feed?.title) || feedHost;
+  // Lapregiszter: a nyomtatott lapok online kiadásai "print" forrásként
+  // kerülnek be, és mindenhol a lap rendes nevét viselik a csatorna címe helyett.
+  const outlet = outletFor(url);
+  const source = isPrint(outlet) ? 'print' : 'rss';
+  const outletName = outlet?.name ?? feedTitle;
 
   return items.slice(0, 40).map((it) => {
     const title = stripHtml(text(it.title));
     const link = text(it.link) || atomLink(it.link) || text(it.guid) || it.id || '';
     const body = stripHtml(text(it['content:encoded']) || text(it.description) || text(it.summary) || text(it.content));
     const date = it.pubDate ?? it.published ?? it.updated;
+    // Szerző: az újságíró, ha a csatorna megadja (dc:creator, Atom author), különben a lap.
+    const byline = cleanByline(stripHtml(text(it['dc:creator']) || text((it.author as { name?: unknown } | undefined)?.name ?? it.author)));
     return {
-      source: 'rss',
+      source,
       externalId: link || `${feedHost}:${title}`,
       url: link || undefined,
       title,
       content: truncate(body || title, 1000),
-      author: feedTitle,
-      community: feedTitle,
+      author: byline || outletName,
+      community: outletName,
       publishedAt: date ? new Date(date) : new Date(),
+      ...(outlet ? { country: 'HU' } : {}),
     } satisfies RawMention;
   }).filter((m) => m.title && !Number.isNaN(m.publishedAt.getTime()));
 }
-
-/** Minuscole e senza accenti: "Molnál" e "MOLNAL" si confrontano allo stesso modo. */
-const fold = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /**
  * Il feed di una testata porta TUTTI i suoi articoli, non solo quelli sul tema:
@@ -107,10 +123,10 @@ const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
  * originale (tutto il feed).
  */
 export function rssMatches(m: Pick<RawMention, 'title' | 'content'>, q: Pick<ListeningQuery, 'anyTerms'>): boolean {
-  const terms = q.anyTerms.map((t) => fold(t.trim())).filter(Boolean);
+  const terms = q.anyTerms.filter((t) => t.trim());
   if (terms.length === 0) return true;
   const text = fold(`${m.title ?? ''} ${m.content}`);
-  return terms.some((t) => new RegExp(`(^|[^\\p{L}\\p{N}])${escapeRe(t)}`, 'u').test(text));
+  return terms.some((t) => hasTermFolded(text, t));
 }
 
 const FILTER = process.env.RSS_FILTER !== '0';

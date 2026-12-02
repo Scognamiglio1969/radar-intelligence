@@ -63,6 +63,7 @@ const IT: Record<string, string> = {
   'nav.narratives': 'Narrazioni',
   'nav.story': 'Racconto e interlocutori',
   'nav.import': 'Importa un file',
+  'nav.print': 'Stampa (PDF)',
   'nav.search': 'Cerca',
   'nav.searchPlaceholder': 'Vai a…',
   'nav.searchEmpty': 'Nessuna pagina con questo nome.',
@@ -160,6 +161,10 @@ const IT: Record<string, string> = {
   'page.studio.title': 'Content Studio',
   'page.brief.title': 'Brief quotidiano',
   'page.settings.title': 'Progetti',
+  'page.print.title': 'Stampa (PDF dell\'edizione digitale)',
+  'page.print.subtitle': 'Carica il PDF di un quotidiano o di un periodico: Radar ne legge il testo, lo divide in articoli e tiene quelli pertinenti al progetto, come menzioni "Stampa".',
+  'page.print.info': 'Funziona con i PDF che hanno uno strato di testo, come di solito le edizioni digitali. Le pagine scansionate (solo immagini) vengono contate e segnalate, non lette. Il PDF non viene conservato, solo il testo degli articoli tenuti. Caricare due volte lo stesso file non crea doppioni. Sentiment e temi arrivano al giro di raccolta successivo (o con "Aggiorna ora").',
+  'page.print.noRights': 'Solo il proprietario del progetto o un admin può caricare file in questo progetto.',
 
   'listening.found': 'menzioni trovate',
   'listening.semantic': 'ricerca semantica',

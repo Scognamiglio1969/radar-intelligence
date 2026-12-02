@@ -24,6 +24,7 @@
     "marked": "^18.0.5",
     "modern-screenshot": "^4.7.0",
     "next": "16.2.10",
+    "pdfjs-dist": "^5.7.284",
     "pdfkit": "^0.19.1",
     "pg": "^8.23.1",
     "pptxgenjs": "^4.0.1",

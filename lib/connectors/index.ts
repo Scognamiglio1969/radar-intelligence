@@ -43,6 +43,8 @@ export const CONNECTORS: Connector[] = [
 export type MentionKind = 'article' | 'post';
 export const SOURCE_KIND: Record<string, MentionKind> = {
   googlenews: 'article', gdelt: 'article', newsapi: 'article', rss: 'article', upload: 'article', 'sec-edgar': 'article',
+  // Nyomtatott lapok: online kiadásuk (RSS, lib/hu-media.ts) és feltöltött e-lap PDF.
+  print: 'article',
   reddit: 'post', bluesky: 'post', mastodon: 'post', hackernews: 'post', youtube: 'post',
   x: 'post', telegram: 'post', instagram: 'post', facebook: 'post', tiktok: 'post',
   linkedin: 'post', linkedin_web: 'post', stackexchange: 'post', github: 'post', discord: 'post',
@@ -62,7 +64,7 @@ export const kindOf = (source: string): MentionKind => SOURCE_KIND[source] ?? 'p
  */
 export type SourceCategory = 'general' | 'tech' | 'social' | 'video' | 'audio' | 'finance' | 'academic';
 export const SOURCE_CATEGORY: Record<string, SourceCategory> = {
-  googlenews: 'general', gdelt: 'general', newsapi: 'general', rss: 'general',
+  googlenews: 'general', gdelt: 'general', newsapi: 'general', rss: 'general', print: 'general',
   hackernews: 'tech', stackexchange: 'tech', github: 'tech',
   reddit: 'social', bluesky: 'social', mastodon: 'social', x: 'social',
   instagram: 'social', facebook: 'social', tiktok: 'social', telegram: 'social',
@@ -107,6 +109,10 @@ export const SOURCE_META: Record<string, { label: string; color: string; note?: 
   x: { label: 'X (Twitter)', color: '#e2e8f0' },
   telegram: { label: 'Telegram', color: '#29b6f6' },
   rss: { label: 'RSS', color: '#fbbf24' },
+  print: {
+    label: 'Print press', color: '#d97706',
+    note: 'Newspapers and magazines that also appear in print: their online editions, recognised from the feed address (lib/hu-media.ts), and e-paper PDFs uploaded under Print press. Kept apart from online-only outlets so print coverage can be reported on its own.',
+  },
   instagram: { label: 'Instagram', color: '#e1306c' },
   facebook: { label: 'Facebook', color: '#1877f2' },
   tiktok: { label: 'TikTok', color: '#fe2c55' },

@@ -1,23 +1,66 @@
-https://telex.hu/rss
-https://hvg.hu/rss
-https://444.hu/feed
-https://index.hu/24ora/rss/
+# Magyar RSS-források a Radarhoz – másold be a projekt "RSS/Atom feeds" mezőjébe.
+# A # kezdetű sorokat a Radar figyelmen kívül hagyja.
+# Ellenőrizve: 2026-12-02 (mindegyik friss cikkeket adott).
+# A nyomtatott lapok online kiadásai "Print press" forrásként jelennek meg (lib/hu-media.ts).
+
+# Nyomtatott országos napilapok
 https://nepszava.hu/feed
 https://magyarnemzet.hu/feed
-https://www.magyarhirlap.hu/rss
+https://www.vg.hu/feed
+
+# Nyomtatott hetilapok és magazinok
+https://hvg.hu/rss
 https://hang.hu/feed
 https://magyarnarancs.hu/rss
+https://nszo.hu/feed
+https://noklapja.hu/feed
+https://magyarmezogazdasag.hu/feed
+https://www.budapester.hu/feed/
+https://bbj.hu/feed
+
+# Megyei napilapok
+https://www.delmagyar.hu/feed
+https://www.kisalfold.hu/feed
+https://www.bama.hu/feed
+https://www.veol.hu/feed
+https://www.haon.hu/feed
+https://www.boon.hu/feed
+https://www.szon.hu/feed
+https://www.baon.hu/feed
+https://www.beol.hu/feed
+https://www.duol.hu/feed
+https://www.feol.hu/feed
+https://www.heol.hu/feed
+https://www.kemma.hu/feed
+https://www.nool.hu/feed
+https://www.sonline.hu/feed
+https://www.szoljon.hu/feed
+https://www.teol.hu/feed
+https://www.vaol.hu/feed
+https://www.zaol.hu/feed
+
+# Online hírportálok
+https://telex.hu/rss
+https://444.hu/feed
+https://index.hu/24ora/rss/
+https://www.magyarhirlap.hu/rss
 https://www.atv.hu/rss
 https://infostart.hu/24ora/rss
 https://hirklikk.hu/rss
+https://www.magyarkurir.hu/rss
+
+# Gazdasági portálok
 https://www.portfolio.hu/rss/all.xml
-https://www.vg.hu/feed
 https://www.economx.hu/feed
 https://www.mfor.hu/rss/
 https://privatbankar.hu/rss
 https://www.penzcentrum.hu/rss/all.xml
+
+# Média, tudomány
 https://media1.hu/feed/
 https://qubit.hu/feed
-https://www.delmagyar.hu/feed
-https://www.kisalfold.hu/feed
-https://www.bama.hu/feed
+
+# Böngészőből működnek, de a tesztben elutasították a szerveres letöltést.
+# Próbáld ki a saját szervereden: vedd ki a # jelet, és írd a cím elé a "https" előtagot.
+#   www.blikk.hu/rss-articles.xml
+#   24.hu/feed/

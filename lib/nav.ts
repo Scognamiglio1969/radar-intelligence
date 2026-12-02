@@ -73,6 +73,7 @@ export const NAV: NavItem[] = [
   { href: '/settings', label: 'Projects', key: 'nav.settings', icon: Settings, also: ['sources', 'keys', 'budget', 'delete'] },
   { href: '/query', label: 'Queries', key: 'nav.query', icon: Blocks, also: ['query', 'keywords', 'parole chiave', 'booleana', 'boolean', 'competitor', 'mattoncini', 'ricerca'] },
   { href: '/import', label: 'Import a file', key: 'nav.import', icon: UploadCloud, also: ['excel', 'csv', 'upload', 'sheet'] },
+  { href: '/print', label: 'Print press (PDF)', key: 'nav.print', icon: Newspaper, also: ['pdf', 'e-paper', 'e-lap', 'nyomtatott', 'újság', 'stampa', 'print'] },
   { href: '/mcp', label: 'MCP', key: 'nav.mcp', icon: PlugZap, also: ['claude', 'copilot', 'model context protocol', 'token', 'prompt', 'libreria', 'agent'] },
 
   { section: '', key: '' },

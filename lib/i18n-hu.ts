@@ -38,6 +38,7 @@ export const HU: Record<string, string> = {
   'nav.narratives': 'Narratívák',
   'nav.story': 'Történet és szereplők',
   'nav.import': 'Fájl importálása',
+  'nav.print': 'Nyomtatott sajtó (PDF)',
   'nav.search': 'Keresés',
   'nav.searchPlaceholder': 'Ugrás ide…',
   'nav.searchEmpty': 'Nincs ilyen nevű oldal.',
@@ -135,6 +136,10 @@ export const HU: Record<string, string> = {
   'page.studio.title': 'Content Studio',
   'page.brief.title': 'Napi összefoglaló',
   'page.settings.title': 'Projektek',
+  'page.print.title': 'Nyomtatott sajtó (e-lap PDF)',
+  'page.print.subtitle': 'Tölts fel egy napilap vagy magazin PDF-kiadását: a Radar kiolvassa a szövegét, cikkekre bontja, és a projekthez illő cikkeket „Print press” említésként veszi fel.',
+  'page.print.info': 'Szövegréteggel rendelkező PDF-ekkel működik — az e-lapok általában ilyenek. A szkennelt (csak képből álló) oldalakat megszámolja és jelzi, de nem olvassa ki. Magát a PDF-et nem tárolja, csak a felvett cikkek szövegét. Ugyanaz a fájl kétszer feltöltve sem okoz duplikációt. A hangnem és a témák a következő gyűjtési körben kerülnek rá (vagy a „Frissítés most” gombbal).',
+  'page.print.noRights': 'Ebbe a projektbe csak a projekt tulajdonosa vagy egy adminisztrátor tölthet fel.',
 
   'listening.found': 'talált említés',
   'listening.semantic': 'szemantikus keresés',
