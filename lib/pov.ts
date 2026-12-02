@@ -4,7 +4,7 @@ import { callClaude, claudeAvailable, MODELS } from '@/lib/claude';
 import { getCurrentProject } from '@/lib/data';
 import { getNarratives } from '@/lib/narratives';
 import { researchEvidence, topicResearchTrends, type ResearchEvidence } from '@/lib/openalex';
-import { getContentLocale, type ContentLocale } from '@/lib/content-locale';
+import { contentLocaleName, getContentLocale, type ContentLocale } from '@/lib/content-locale';
 
 // ---------------------------------------------------------------------------
 // Point of View — la tesi argomentata sul mercato, con i numeri sotto.
@@ -604,7 +604,7 @@ export async function translatePointOfView(
     ...canonical.watch,
   ];
 
-  const targetName = locale === 'it' ? 'Italian' : 'English';
+  const targetName = contentLocaleName(locale);
   const system = `You translate market-analysis prose into ${targetName}.
 You receive a JSON array of strings. Return ONLY a JSON array of translated strings:
 - EXACTLY the same number of items, in the same order.

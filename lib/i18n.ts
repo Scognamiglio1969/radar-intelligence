@@ -1,13 +1,12 @@
 import { cookies } from 'next/headers';
-import { DICT, DEFAULT_LOCALE, localeTag, type Locale } from '@/lib/i18n-dict';
+import { DICT, localeTag, parseLocale, type Locale } from '@/lib/i18n-dict';
 
 // Parte SERVER della doppia lingua (legge i cookie). Il dizionario e gli helper
 // condivisi stanno in i18n-dict.ts, così possono usarli anche i componenti client.
 export * from '@/lib/i18n-dict';
 
 export async function getLocale(): Promise<Locale> {
-  const v = (await cookies()).get('sr_locale')?.value;
-  return v === 'it' ? 'it' : DEFAULT_LOCALE;
+  return parseLocale((await cookies()).get('sr_locale')?.value);
 }
 
 /** Traduttore per i componenti server. La chiave non tradotta resta in inglese. */

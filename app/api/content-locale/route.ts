@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { setContentLocale, getContentLocale } from '@/lib/content-locale';
+import { setContentLocale, getContentLocale, parseContentLocale } from '@/lib/content-locale';
 import { getCurrentUser } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
@@ -15,6 +15,6 @@ export async function POST(req: Request) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
   const { locale } = (await req.json().catch(() => ({}))) as { locale?: string };
-  await setContentLocale(locale === 'it' ? 'it' : 'en');
+  await setContentLocale(parseContentLocale(locale));
   return NextResponse.json({ contentLocale: await getContentLocale() });
 }

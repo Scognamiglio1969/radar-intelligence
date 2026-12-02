@@ -123,7 +123,7 @@ const MAX_ITEMS = 100;
 function edition(project: ProjectLike) {
   const country = project.countries.find((c) => BY_COUNTRY[c]);
   if (country) return { code: country, loc: BY_COUNTRY[country] };
-  const byLang: Record<string, string> = { it: 'IT', en: 'US', es: 'ES', fr: 'FR', de: 'DE', pt: 'BR', nl: 'NL', pl: 'PL', ja: 'JP' };
+  const byLang: Record<string, string> = { it: 'IT', en: 'US', es: 'ES', fr: 'FR', de: 'DE', pt: 'BR', nl: 'NL', pl: 'PL', ja: 'JP', hu: 'HU' };
   const code = byLang[project.languages[0] ?? 'it'] ?? 'US';
   return { code, loc: BY_COUNTRY[code] };
 }

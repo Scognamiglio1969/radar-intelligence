@@ -19,9 +19,30 @@ export function getDb(): Promise<DB> {
   return g.__socialRadarDb;
 }
 
+/**
+ * Quale driver per DATABASE_URL: DATABASE_DRIVER=pg|neon lo forza; altrimenti
+ * un host Neon usa il driver HTTP di Neon, tutto il resto il driver standard `pg`.
+ */
+export function wantsPgDriver(url: string, forced = process.env.DATABASE_DRIVER): boolean {
+  if (forced === 'pg') return true;
+  if (forced === 'neon') return false;
+  try {
+    return !/\.neon\.(tech|build)$/i.test(new URL(url).hostname);
+  } catch {
+    return false;
+  }
+}
+
 async function init(): Promise<DB> {
   let db: DB;
-  if (process.env.DATABASE_URL) {
+  if (process.env.DATABASE_URL && wantsPgDriver(process.env.DATABASE_URL)) {
+    // Postgres proprio (Docker, server aziendale): il driver HTTP di Neon parla
+    // solo con Neon, qui serve il protocollo standard.
+    const { Pool } = await import('pg');
+    const { drizzle } = await import('drizzle-orm/node-postgres');
+    const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: Number(process.env.PG_POOL_MAX) || 10 });
+    db = drizzle(pool, { schema }) as unknown as DB;
+  } else if (process.env.DATABASE_URL) {
     const { neon } = await import('@neondatabase/serverless');
     const { drizzle } = await import('drizzle-orm/neon-http');
     db = drizzle(neon(process.env.DATABASE_URL), { schema }) as unknown as DB;
